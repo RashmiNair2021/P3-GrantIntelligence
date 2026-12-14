@@ -66,7 +66,10 @@ class HybridRetriever:
         self.texts = [scheme_text(self.schemes[i]) for i in self.ids]
         self._build_chunks()
         corpus = self.texts + [c.text for c in self.chunks]
-        self.engine.fit(corpus or ["empty"])
+        if not corpus:
+            log.info("Funding database is empty – retrieval index left empty.")
+            return self
+        self.engine.fit(corpus)
         if self.texts:
             self.bm25 = BM25Okapi([tokenize(t) for t in self.texts])
             self.vs.build(self.ids, self.engine.encode(self.texts))
@@ -140,7 +143,7 @@ class HybridRetriever:
         return True
 
     def retrieve_chunks(self, query: str, opportunity_ids: list[int] | None = None, k: int = 6) -> list[Chunk]:
-        if not self.chunks:
+        if not self.chunks or self.chunk_bm25 is None:
             return []
         idx = [i for i, c in enumerate(self.chunks) if not opportunity_ids or c.opportunity_id in opportunity_ids]
         if not idx:
@@ -155,6 +158,10 @@ class HybridRetriever:
 def get_retriever(rebuild: bool = False) -> HybridRetriever:
     global _retriever
     with _lock:
+        if _retriever is not None and not rebuild:
+            # rebuild automatically if opportunities were added/removed since the last build
+            current = len(list_opportunities(approved_only=True))
+            rebuild = current != len(_retriever.ids)
         if _retriever is None or rebuild:
             _retriever = HybridRetriever().build()
         return _retriever

@@ -47,6 +47,10 @@ class EmbeddingEngine:
             return
         from sklearn.feature_extraction.text import TfidfVectorizer
         from sklearn.pipeline import FeatureUnion
+        corpus = [t for t in corpus if t and t.strip()]
+        if not corpus:
+            self._vec = None  # empty database: nothing to index yet
+            return
         self._vec = FeatureUnion([
             ("w", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1, stop_words="english")),
             ("c", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, min_df=1)),
@@ -58,6 +62,8 @@ class EmbeddingEngine:
             return np.asarray(self.model.encode(texts, normalize_embeddings=True, batch_size=16))
         if self._vec is None:
             self.fit(texts)
+        if self._vec is None:
+            return np.zeros((len(texts), 1), dtype=np.float32)
         m = self._vec.transform([_expand_text(t) for t in texts])
         return m.toarray().astype(np.float32)
 

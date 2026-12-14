@@ -11,6 +11,16 @@ import streamlit as st
 st.set_page_config(page_title="P3 – Speak Your Idea. Discover Your Funding.", page_icon="assets/logo.svg",
                    layout="wide", initial_sidebar_state="auto")
 
+import os  # noqa: E402
+
+# Streamlit Cloud: copy top-level P3_* secrets into the environment before settings load.
+try:
+    for _k, _v in st.secrets.items():
+        if _k.startswith("P3_") and isinstance(_v, (str, int, float, bool)):
+            os.environ.setdefault(_k, str(_v).lower() if isinstance(_v, bool) else str(_v))
+except Exception:  # no secrets file locally
+    pass
+
 from config.settings import get_settings  # noqa: E402
 from dashboard import (admin, chatbot, comparison, details, eligibility, home, nav, recommendations,  # noqa: E402
                        startup_profile, tracker)
@@ -29,6 +39,8 @@ def _boot() -> bool:
         if not list_opportunities(include_demo=True):
             from scripts.seed_demo_data import seed
             seed()
+            from intelligence.hybrid_retriever import get_retriever
+            get_retriever(rebuild=True)
     if s.is_production:
         from scheduler.scheduler import start_scheduler
         start_scheduler()
