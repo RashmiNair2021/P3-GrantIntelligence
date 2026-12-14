@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    ports: ["8501:8501"]
+    volumes: ["db:/data","models:/models"]
+    environment:
+      OLLAMA_URL: http://ollama:11434
+    restart: unless-stopped
+  collector:
+    build: .
+    command: python worker.py
+    volumes: ["db:/data"]
+    environment: [SMTP_HOST, SMTP_FROM, SMTP_USER, SMTP_PASSWORD, SMTP_TO, INTEREST, DAYS]
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama
+    profiles: ["ai"]
+    volumes: ["ollama:/root/.ollama"]
+volumes:
+  db:
+  models:
+  ollama:

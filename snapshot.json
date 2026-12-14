@@ -1,0 +1,90 @@
+[
+  {
+    "agency": "ANRF",
+    "title": "AI for Science and Engineering",
+    "start": "2026-11-20T15:50:00+05:30",
+    "end": "2026-12-21T16:59:59+05:30",
+    "url": "https://www.anrfonline.in/ANRF/aise_anrf",
+    "listing": "https://www.anrfonline.in/ANRF/resources/app_srv/serb/gl/jssrc/schemeinterval.js",
+    "checked": "2026-12-14T22:29:25+05:30",
+    "evidence": [
+      "A1: The PI must be an Indian Citizens or OCI holder. The PI must hold a regular position in an Indian academic institution or national research laboratory, with a Ph.D. in Science, Mathematics, Engineering, Social Sciences (quantitative AI), or equivalent medical degree (M.D./M.S./M.D.S./M.V.Sc.)",
+      "A2: Yes, but only if supported by a Co-PI from the same institution who has at least 3 years of service remaining.",
+      "A3: No, startups/GCC/International entity and industry partners can not apply as lead Institution or a researcher from any of them can not apply as a PI or as Co-PI. Startups, industry, GCCs, international institutions can be a collaborators with academic or R&D institutions. They are welcome to contribute funding in-cash or in-kind resources. And the technical collaborator(s) with clear role and contributions are welcome to be listed as a Honorary PI. However, they cannot receive direct funding from ANRF but may leverage open-source outputs, and openly licensed artifacts from the mission.",
+      "A4: No, the PI has to submit a proposal in collaboration with other Co-PIs and other Institutions. Atleast two funding eligible Institutions must be involved in a proposal. An Honorary PI does not count towards in this minimum.",
+      "A11: No. Applicant should be affiliated with a recognized institute/University.",
+      "A24: Yes, Minimum one Startup/MSME/Industries/ Global Capability Centre (GCC), international entity, hospital or non-profit organization/ Translational partner is mandatory for the proposal. They can be a partner with financial contribution or without financial contribution but the role and contributions of the partner towards translation or commercialisation must be clearly stated in the proposal.",
+      "A28: Other Technical Details (OTD) as per format only.",
+      "A41: The AI-SE Mission covers four programme areas: (i) AI for Science and Science of AI; (ii) AI for Engineering, with emphasis on Engineering Design and Accelerated Materials Development; (iii) AI for Earth, Atmosphere and Ocean Sciences; and (iv) AI for Bio and Life Sciences. Proposals are invited through two approaches: Category A open calls and Category B defined challenge statements.",
+      "Up to Rs 30 Crore for 3 years.",
+      "In exceptional cases, up to Rs 50 Crore may be awarded.",
+      "A46: Yes. GPU usage cannot exceed 70% of the total project budget.",
+      "A51: Yes, for project-related travel. Travel cost must not be proposed more than 5 lakhs for each participating institute.",
+      "A61: No, The program does not entail funding to Industry Partners/Startups.",
+      "A66: Yes, this is an AI mission, therefore, an AI person is mandatory with domain researchers in the pre-proposal. Without AI person, the proposal will be rejected."
+    ],
+    "docs": [
+      "A28: Other Technical Details (OTD) as per format only."
+    ],
+    "excluded": true,
+    "limit": null,
+    "id": "f6d3b98597e512266a81"
+  },
+  {
+    "agency": "ANRF",
+    "title": "MAHA Renewable Energy",
+    "start": "2026-11-19T15:00:00+05:30",
+    "end": "2026-12-18T16:57:59+05:30",
+    "url": "https://www.anrfonline.in/ANRF/mahare_anrf?HomePage=New",
+    "listing": "https://www.anrfonline.in/ANRF/resources/app_srv/serb/gl/jssrc/schemeinterval.js",
+    "checked": "2026-12-14T22:29:28+05:30",
+    "evidence": [
+      "Track A: Open Call (Non-Lithium Battery Storage) - An open, investigator-driven proposal track for developing and validating indigenous, non-lithium battery chemistries, components, large-format cells and associated systems Battery Management Systems (BMS), power electronics for utility-scale, grid-connected energy storage, spanning bench-scale (TRL 3 to 4) through pilot/field demonstration (to TRL 7).",
+      "Track B: Challenge (AI Based Forecasting for Renewable Energy Generation and Grid Integration) - A challenge-mode track inviting proposals against a well-defined problem statement.",
+      "Track A: Battery Storage Objectives: Objectives are organised to follow the technology-maturation pathway",
+      "Maximum financial support for a single project will be up to ₹ 10 crore.",
+      "Track A:",
+      "Evidence of technology ≥ TRL 3+. Can be publication/demo/letter by proposer endorsed by head of the institution. For Objective C, this may not apply. This is needed @ stage 2.",
+      "A1: The proposal can be submitted by Lead Principal Investigator (LPI) holding a regular position in an academic institution or a National Research Laboratory (NRL). The LPI can also be from recognised not-for-profit Research Institutions/Section 8 companies whose objects clause aligns with the program goals. The LPI should have at least four (4) years of service remaining at the date of proposal submission.",
+      "A2: Yes. Private academic or R&D institutions with valid UGC/AICTE/DSIR recognition may participate as co-PI. Industry partners are desirable and must provide a minimum of 10% in-cash contribution and a clear translational research plan.",
+      "A3: No, leading PI has to submit a proposal in collaboration with other PIs and other Institutions.",
+      "A4: Faculty/scientists from eligible institutions with relevant expertise/complementary expertise can serve as Co-PIs.",
+      "A11: Yes. While, there is no requirement of any documents during the pre-proposal submission stage, however institution endorsement/ certificate from the PI/Co-PI and other approval will be required during full proposal submission. The pre-proposal should be shortlisted for full proposal submission.",
+      "A24: The funding covers:",
+      "A28:",
+      "Evidence of technology ≥ TRL 4. Can be publication/demo/ endorsement letter by proposal endorsed by head of the institution. For Objective C, this may not apply.",
+      "A41: Projects will be monitored by a TPC comprising representatives from ANRF, MNRE, and domain experts.Progress will be evaluated biannually against the approved milestones.",
+      "A46: Startup can join as Co-PI. However, start-up will not be receipient of the grant.",
+      "A51: The program does not entail funding to Industry Partners/Startups.",
+      "A61: No, the PI cannot add or replace co-PI at the time of proposal submission unless advised by the selection committee."
+    ],
+    "docs": [
+      "Evidence of technology ≥ TRL 3+. Can be publication/demo/letter by proposer endorsed by head of the institution. For Objective C, this may not apply. This is needed @ stage 2.",
+      "A11: Yes. While, there is no requirement of any documents during the pre-proposal submission stage, however institution endorsement/ certificate from the PI/Co-PI and other approval will be required during full proposal submission. The pre-proposal should be shortlisted for full proposal submission.",
+      "Evidence of technology ≥ TRL 4. Can be publication/demo/ endorsement letter by proposal endorsed by head of the institution. For Objective C, this may not apply."
+    ],
+    "excluded": true,
+    "limit": 1000,
+    "id": "ea4805a2ee503729f5a0"
+  },
+  {
+    "agency": "ANRF",
+    "title": "Ramanujan Fellowship",
+    "start": "2026-01-01T09:00:00+05:30",
+    "end": "2026-12-31T16:59:59+05:30",
+    "url": "https://www.anrfonline.in/ANRF/Ramanujan_fellowship",
+    "listing": "https://www.anrfonline.in/ANRF/resources/app_srv/serb/gl/jssrc/schemeinterval.js",
+    "checked": "2026-12-14T22:29:28+05:30",
+    "evidence": [
+      "A1: Yes, the Grant received under Ramanujan Fellowship is taxable as per I.T. rules.",
+      "A2: The Ramanujan Fellowship is meant for brilliant Indian/ Indian Origin scientists and engineers from all over the world to take up scientific positions in India and for those scientists who want to return to India from abroad. The Fellowship is scientist-specific and very selective.",
+      "A3: Individual Scientists and Technologists working abroad should approach the Institutions of his/her choice for hosting them for the fellowship. The nominee will then fill out his application through the ANRF online portal anrfonline.in and submit it to his nominator who will verify the application and then submit the nomination to ANRF through online portal only.",
+      "A4: All Areas of Science (in the broadest terms) are covered by this Fellowship.",
+      "A11: ANRF gives only consolidated fellowship of Rs.1,35,000/- p.m (including HRA component) per month."
+    ],
+    "docs": [],
+    "excluded": false,
+    "limit": null,
+    "id": "529ca7a8aff2c9c2c3f2"
+  }
+]
