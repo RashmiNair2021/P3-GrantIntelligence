@@ -2,7 +2,7 @@
 
 [Open the browser edition](https://p3-grant-intelligence.rashmi-nair826304.chatgpt.site)
 
-The browser edition in index.mjs reads the ANRF dated feed on search. It joins by title and opening timestamp against reviewed FAQ excerpts, and labels snapshot fallback. It uses browser speech services and topic overlap. The Streamlit edition below adds local transcription, ranked retrieval, evidence, exports and a separate collector. The two deployments are independent.
+The browser edition in index.mjs reads dated ANRF and BIRAC listings on search. It joins by title and opening timestamp against reviewed FAQ excerpts, and labels snapshot fallback. It uses browser dictation, optional in-browser Whisper audio transcription and optional multilingual MiniLM matching alongside topic rules. Model files are fetched from Hugging Face, with Transformers.js from jsDelivr. A blocked CDN, unsupported language, limited memory or a slow connection may prevent model startup. The browser performs matching locally. Live dictation may send audio to a browser vendor. Applicant questions are preliminary and cover selected rules. No email address or account is required. Bookmarks use local storage. Run node --test browser.test.mjs with Node 22 or later for the browser feed tests. The Streamlit edition below adds local transcription, ranked retrieval, evidence, exports and a separate collector. The two deployments are independent.
 
 ## Run Streamlit
 
