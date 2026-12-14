@@ -25,7 +25,7 @@ def recommend(p: StartupProfileSchema, english_text: str = "", filters: dict | N
     sims = r.search(profile_query(p, english_text), k=limit, filters=filters)
     sections: dict[str, list[Recommendation]] = {k: [] for k in
                                                  ("active", "upcoming", "recurring", "recently_closed",
-                                                  "verification_required")}
+                                                  "verification_required", "weaker")}
     for oid, sim in sims.items():
         if sim < MIN_SIMILARITY:
             continue
@@ -45,12 +45,18 @@ def recommend(p: StartupProfileSchema, english_text: str = "", filters: dict | N
             missing_requirements=explanation_engine.missing_requirements(elig),
             section=section if section != "recurring" else "recurring")
         if score < MIN_RELEVANCE and dc.related_score(p.domains, s.research_domains) < 0.3:
-            continue  # weak, off-sector match: do not present it as a recommendation
+            # weak, off-sector match: never a recommendation, but shown separately and labelled
+            if section in ("active", "upcoming", "recurring"):
+                rec.section = "weaker"
+                sections["weaker"].append(rec)
+            continue
         # Rolling calls with verified acceptance are shown with active ones.
         target = "active" if section == "recurring" and s.is_rolling and s.last_verified else section
         sections[target if target in sections else "verification_required"].append(rec)
     for k in sections:
         sections[k].sort(key=ranking_engine.sort_key)
+    sections["weaker"] = sorted([r for r in sections["weaker"] if r.relevance_score >= 10],
+                                key=lambda r: -r.relevance_score)[:5]
     return sections
 
 

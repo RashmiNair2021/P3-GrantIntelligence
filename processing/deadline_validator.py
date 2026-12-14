@@ -17,14 +17,14 @@ _DATE_PATTERNS = [
     (re.compile(r"\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b"), "dmy"),
     # 2027-01-15
     (re.compile(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b"), "ymd"),
-    # 15th January 2027 / 15 Jan, 2027
-    (re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})[,.]?\s+(\d{4})\b"), "dMy"),
+    # 15th January 2027 / 15 Jan, 2027 / 02-December-2026
+    (re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+([A-Za-z]{3,9})[,.]?[\s-]+(\d{4})\b"), "dMy"),
     # January 15, 2027
     (re.compile(r"\b([A-Za-z]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b"), "Mdy"),
 ]
 
 DEADLINE_CUES = re.compile(
-    r"(last date|closing date|deadline|due date|submission (?:of proposals? )?(?:by|before|till|until)|"
+    r"(last date|closing date|end date|deadline|due date|open (?:un)?till|open until|submission (?:of proposals? )?(?:by|before|till|until)|"
     r"apply (?:by|before)|on or before|closes on|extended (?:up ?)?to|extended till)", re.I)
 OPENING_CUES = re.compile(r"(opening date|opens on|start date|portal (?:will )?open|launch(?:ed)? on)", re.I)
 EXTENSION_CUES = re.compile(r"(extend(?:ed|ion)|revised (?:last )?date|postponed)", re.I)
@@ -77,9 +77,22 @@ def _date_near_cue(text: str, cue: re.Pattern, window: int = 160) -> date | None
     return best
 
 
+RANGE_CUE = re.compile(r"\bdate\s*:", re.I)
+
+
+def _date_range_end(text: str) -> date | None:
+    """'Date: Monday, April 20, 2026 to Friday, June 5, 2026' -> June 5, 2026 (DST detail pages)."""
+    dates = parse_dates(text)
+    for m in RANGE_CUE.finditer(text):
+        window = [d for d, pos in dates if 0 <= pos - m.end() <= 120]
+        if len(window) >= 2:
+            return window[1]
+    return None
+
+
 def extract_deadline(text: str) -> date | None:
     ext = _date_near_cue(text, EXTENSION_CUES)
-    return ext or _date_near_cue(text, DEADLINE_CUES)
+    return ext or _date_near_cue(text, DEADLINE_CUES) or _date_range_end(text)
 
 
 def extract_opening(text: str) -> date | None:

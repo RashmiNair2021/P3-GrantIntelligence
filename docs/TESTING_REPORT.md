@@ -1,7 +1,7 @@
 # P3 – Testing and Validation Report
 
 **Date:** 14 Dec 2026 · **Environment:** Python 3.13, Linux, CPU only, no Ollama/Whisper/IndicTrans2 (free-hosting configuration)
-**Result:** 52 automated tests passed, 0 failed (`python -m pytest -q`).
+**Result:** 56 automated tests passed, 0 failed (`python -m pytest -q`).
 
 ## Scope versus the requirement checklist
 

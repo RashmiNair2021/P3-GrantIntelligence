@@ -53,8 +53,7 @@ def _pdf(path: Path, text: str) -> bytes:
 
 
 def test_dst_listing_and_robots(tmp_path):
-    pdf = _pdf(tmp_path / "c.pdf", "Call for proposals. Startups and companies eligible.\nGrant up to Rs. 40 lakh.\n"
-                                   "Last date for submission: 31-01-2027")
+    pdf = _pdf(tmp_path / "c.pdf", "Call for proposals. Startups and companies eligible.\nGrant up to Rs. 40 lakh.")
     routes = {
         "https://dst.gov.in/robots.txt": (b"User-agent: *\nDisallow: /private/\n", 200),
         "https://dst.gov.in/call-for-proposals": ((FIX / "dst_listing.html").read_bytes(), 200),
@@ -67,6 +66,14 @@ def test_dst_listing_and_robots(tmp_path):
     assert not sc.allowed("https://dst.gov.in/private/x")
     supra = next(i for i in items if "SUPRA" in i.title)
     assert supra.pdf_links and sc.download_pdf(supra.pdf_links[0][1])
+    from datetime import date
+    assert supra.opening_hint == date(2026, 12, 1) and supra.closing_hint == date(2027, 1, 31)
+    # full processing: listing End Date becomes the verified deadline with a source reference
+    from scrapers.scraper_manager import process_item
+    stats = {"documents_processed": 0, "ocr_failures": 0}
+    scheme, docs = process_item(sc, supra, stats)
+    assert scheme.closing_date == date(2027, 1, 31) and stats["documents_processed"] == 1
+    assert any("call listing" in (r.document_title or "") for r in scheme.source_references)
 
 
 def test_login_and_captcha_pages_not_bypassed():
@@ -85,10 +92,16 @@ def test_anrf_and_dbt_parsers():
     a = ANRFScraper(session=FakeSession({}))
     items = a.parse_listing(BeautifulSoup((FIX / "anrf_home.html").read_text(), "lxml"), "https://anrf.gov.in/")
     assert any("MATRICS" in i.title for i in items) and a.default_academic_only
+    from datetime import date
+    pm = next(i for i in items if "Early Career" in i.title)  # announcement without a link
+    assert pm.closing_hint == date(2027, 1, 15) and "anrfonline" in pm.application_url
     d = DBTScraper(session=FakeSession({}))
     items = d.parse_listing(BeautifulSoup((FIX / "dbt_listing.html").read_text(), "lxml"),
                             "https://dbtindia.gov.in/latest-announcement")
-    assert any("Corrigendum" in i.title for i in items)
+    titles = [i.title for i in items]
+    assert "Call for Proposals in Animal Biotechnology 2026" in titles  # title taken from row, link says "Details"
+    assert any("Corrigendum" in t for t in titles)
+    assert not any("Advertisement" in t for t in titles)
     assert all("login" not in i.url for i in items)
 
 

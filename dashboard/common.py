@@ -185,7 +185,7 @@ def current_profile() -> StartupProfileSchema | None:
 
 def all_recs() -> list[Recommendation]:
     secs = st.session_state.get("sections") or {}
-    return [r for v in secs.values() for r in v]
+    return [r for k, v in secs.items() if k != "weaker" for r in v]
 
 
 def find_rec(opp_id: int) -> Recommendation | None:

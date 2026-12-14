@@ -109,3 +109,10 @@ def test_multilingual_queries(lang, text, domain):
 def test_code_mixed_detection():
     lang, _, mixed = detect_language("हम एक AI based poultry monitoring app बना रहे हैं")
     assert lang == "hi" and mixed
+
+
+def test_weaker_matches_are_separate_and_labelled(seeded, today):
+    secs = recommend(analyse_idea(IDEAS["waste"][0]), IDEAS["waste"][0], today=today)
+    assert secs["active"] == []  # no misleading recommendation
+    assert secs["weaker"] and all(r.section == "weaker" and r.relevance_score >= 10 for r in secs["weaker"])
+    assert all(r.relevance_score < 50 for r in secs["weaker"])

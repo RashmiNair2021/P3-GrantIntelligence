@@ -156,4 +156,4 @@ class Recommendation(BaseModel):
     days_remaining: int | None
     why_matches: list[str]
     missing_requirements: list[str]
-    section: Literal["active", "upcoming", "recurring", "recently_closed", "verification_required"]
+    section: Literal["active", "upcoming", "recurring", "recently_closed", "verification_required", "weaker"]

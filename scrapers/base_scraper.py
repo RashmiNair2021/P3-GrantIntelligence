@@ -13,6 +13,7 @@ import logging
 import re
 import time
 from dataclasses import dataclass, field
+from datetime import date  # noqa: F401  (used in CallItem annotations)
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
@@ -30,6 +31,10 @@ CALL_KEYWORDS = re.compile(
     r"request for proposals?|\brfp\b|funding opportunit|grant|fellowship|scheme|challenge|"
     r"programme|program\b|corrigendum|extension of (?:last|due) date|advertisement)", re.I)
 SKIP_LINK = re.compile(r"(login|signin|sign-in|captcha|register\.aspx|javascript:|mailto:|tel:|#$)", re.I)
+NOT_CALL = re.compile(r"\b(recruitment|vacanc\w*|deputation|posts?\b|tender|walk-in|interview|"
+                      r"result of|selected candidates|office (?:order|memorandum)|holiday)", re.I)
+GENERIC_ANCHOR = re.compile(r"^(details?|download|view|click here|read more|more|link|pdf|open|here)"
+                            r"(\s*\(.*\))?$", re.I)
 BLOCK_PAGE = re.compile(r"(captcha|are you a robot|access denied|please log ?in)", re.I)
 
 
@@ -42,6 +47,8 @@ class CallItem:
     pdf_links: list[tuple[str, str]] = field(default_factory=list)  # (title, url)
     page_text: str = ""
     application_url: str = ""
+    opening_hint: "date | None" = None   # from listing columns (e.g. DST "Start Date")
+    closing_hint: "date | None" = None   # from listing columns (e.g. DST "End Date")
 
 
 class BaseScraper:
@@ -170,8 +177,20 @@ class BaseScraper:
         return urlparse(url).path.lower().endswith(".pdf")
 
     def is_call_link(self, text: str, href: str) -> bool:
+        if NOT_CALL.search(text or ""):
+            return False
         return bool(text) and len(text) > 8 and not SKIP_LINK.search(href) and bool(
             CALL_KEYWORDS.search(text) or CALL_KEYWORDS.search(href))
+
+    @staticmethod
+    def row_title(a) -> str:
+        row = a.find_parent(["tr", "li"])
+        if not row:
+            return ""
+        cells = row.find_all(["td", "th"]) or [row]
+        texts = [c.get_text(" ", strip=True) for c in cells]
+        texts = [t for t in texts if t and not re.fullmatch(r"[\d./\- ]+", t) and not GENERIC_ANCHOR.match(t)]
+        return max(texts, key=len)[:400] if texts else ""
 
     def _row_text(self, a) -> str:
         row = a.find_parent(["tr", "li", "div", "p"])
@@ -183,6 +202,9 @@ class BaseScraper:
         for a in scope.find_all("a", href=True):
             text = a.get_text(" ", strip=True) or a.get("title", "")
             href = urljoin(listing_url, a["href"])
+            if not text or GENERIC_ANCHOR.match(text):
+                # links like "Details"/"Download": take the title from the table row instead
+                text = self.row_title(a) or text
             if not self.is_call_link(text, href):
                 continue
             if self.allowed_hosts and urlparse(href).netloc.removeprefix("www.") not in self.allowed_hosts:
@@ -240,6 +262,8 @@ class BaseScraper:
         seen, unique = set(), []
         for it in items:
             k = canonical_url(it.url)
+            if canonical_url(it.url) == canonical_url(it.listing_url):
+                k += "|" + it.title.lower()  # link-less announcements on the same page
             if k not in seen:
                 seen.add(k)
                 unique.append(it)

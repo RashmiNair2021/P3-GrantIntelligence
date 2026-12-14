@@ -23,6 +23,24 @@ SECTION_TITLES = {"active": "✅ Verified Active", "upcoming": "🗓️ Upcoming
                   "recently_closed": "⏹️ Recently Closed", "verification_required": "🔍 Requires Verification"}
 
 
+def _coverage_note() -> str:
+    """Tell users how much data the database holds, so empty results are understood."""
+    from database.database_manager import homepage_stats
+    s = homepage_stats()
+    if s["total"] == 0:
+        return ("⚠️ The funding database is empty – an administrator must run the scrapers (Admin → Run Scraper) "
+                "before matches can appear.")
+    opps = list_opportunities(approved_only=True)
+    demo = sum(o.is_demo for o in opps)
+    live = len(opps) - demo
+    parts = [f"{live} live"] + ([f"{demo} demonstration"] if demo else [])
+    note = (f"Searched {' + '.join(parts)} funding calls from {s['funding_agencies']} agencies "
+            f"({s['verified_active_calls']} currently verified active).")
+    if live == 0:
+        note += " No live calls loaded yet – an administrator can run the scrapers from the Admin page."
+    return note
+
+
 def _filters(recs):
     with st.expander("🔧 Filters", expanded=False):
         c1, c2, c3 = st.columns(3)
@@ -121,6 +139,7 @@ def render() -> None:
     components.html(browser_tts_html(summary, lang, "🔊 Listen to summary"), height=48)
 
     keep = _filters(recs)
+    st.caption(_coverage_note())
     if not active:
         st.warning(t("no_match"))
         with st.form("notify"):
@@ -145,6 +164,16 @@ def render() -> None:
             for r in items:
                 st.markdown(opportunity_card_html(r), unsafe_allow_html=True)
                 _actions(r, key)
+
+    weaker = secs.get("weaker") or []
+    if weaker:
+        with st.expander(f"🔅 Weaker matches ({len(weaker)}) – open calls outside your idea's main area",
+                         expanded=not active):
+            st.caption("These calls are open or upcoming but only loosely related to your idea (different sector or "
+                       "only shared technology such as AI). They are not recommendations – check the scope carefully.")
+            for r in weaker:
+                st.markdown(opportunity_card_html(r), unsafe_allow_html=True)
+                _actions(r, "weak")
 
     if st.session_state.compare:
         st.info(f"{len(st.session_state.compare)} selected for comparison.")

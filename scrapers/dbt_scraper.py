@@ -1,14 +1,18 @@
 """DBT – Department of Biotechnology scraper.
 
-DBT posts calls under "Latest Announcements"/"Call for Proposals". Industry
-and startup biotech calls are commonly routed via BIRAC; such links are
-recorded as application/related links but not crawled here.
+Verified structure (Dec 2026): https://dbtindia.gov.in/latest-announcement is
+a numbered table "S.No | Title | Details | Date" where every link reads
+"Details"; the title therefore comes from the row, and the date column is the
+posting date (not the deadline). Startup/industry biotech calls are often run
+with BIRAC; those links are recorded but not crawled here.
 """
 from __future__ import annotations
 
+from urllib.parse import urljoin
+
 from bs4 import BeautifulSoup
 
-from scrapers.base_scraper import BaseScraper, CallItem
+from scrapers.base_scraper import GENERIC_ANCHOR, BaseScraper, CallItem
 
 
 class DBTScraper(BaseScraper):
@@ -17,19 +21,20 @@ class DBTScraper(BaseScraper):
     ministry = "Ministry of Science and Technology"
     home_url = "https://dbtindia.gov.in/"
     listing_urls = ["https://dbtindia.gov.in/latest-announcement"]
-    allowed_hosts = ("dbtindia.gov.in", "dbtepromis.nic.in")
+    allowed_hosts = ("dbtindia.gov.in", "dbtepromis.nic.in", "birac.nic.in")
 
     def parse_listing(self, soup: BeautifulSoup, listing_url: str) -> list[CallItem]:
-        items = []
-        for row in soup.select(".views-row, table tr, li"):
+        items, seen = [], set()
+        for row in soup.select("table tr, .views-row, li"):
             a = row.find("a", href=True)
             if not a:
                 continue
-            title = a.get_text(" ", strip=True)
-            from urllib.parse import urljoin
+            text = a.get_text(" ", strip=True)
+            title = self.row_title(a) if (not text or GENERIC_ANCHOR.match(text)) else text
             href = urljoin(listing_url, a["href"])
-            if not self.is_call_link(title, href):
+            if not title or not self.is_call_link(title, href) or href in seen:
                 continue
+            seen.add(href)
             it = CallItem(title=title[:400], url=href, listing_url=listing_url,
                           date_text=row.get_text(" ", strip=True)[:500])
             if self.is_pdf(href):

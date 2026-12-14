@@ -162,7 +162,7 @@ the schedule and view logs and change history from the **Admin** page.
 pip install -r requirements-dev.txt
 python -m pytest -q
 ```
-52 tests cover deadline parsing and active-call rules, extensions/corrigenda, withdrawn and rolling calls,
+56 tests cover deadline parsing and active-call rules, extensions/corrigenda, withdrawn and rolling calls,
 deduplication (including keeping annual editions separate), change detection, value validation against the source,
 prompt-injection sanitising, all eligibility states, academic-only categorisation, ranking coverage, the 8 required
 startup ideas, multilingual queries (English, Hindi, Marathi, Malayalam, Tamil), code-mixed detection, scrapers

@@ -88,3 +88,8 @@ def test_change_detection_messages():
     new = FundingSchema(scheme_name="x", closing_date=date(2027, 1, 31), dpiit_recognition_required=True)
     msgs = {c.message for c in diff_schemes(old, new)}
     assert "Application deadline extended." in msgs and "Eligibility requirements updated." in msgs
+
+
+def test_live_portal_date_formats():
+    assert dv.extract_deadline("Date: Monday, April 20, 2026 to Friday, June 5, 2026") == date(2026, 6, 5)
+    assert dv.extract_deadline("The call for proposals is open until 02-December-2026, 5 PM") == date(2026, 12, 2)
