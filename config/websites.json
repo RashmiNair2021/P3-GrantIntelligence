@@ -1,0 +1,43 @@
+{
+  "_note": "Listing paths are CANDIDATES. They could not be checked from the build environment (network blocked). Run `python scripts/verify_sources.py` from a networked machine before enabling production scraping; the scrapers also auto-discover call pages from the home page by keyword.",
+  "sources": [
+    {
+      "code": "DST",
+      "name": "Department of Science and Technology",
+      "ministry": "Ministry of Science and Technology",
+      "home_url": "https://dst.gov.in/",
+      "listing_urls": ["https://dst.gov.in/call-for-proposals"],
+      "scraper": "scrapers.dst_scraper.DSTScraper",
+      "enabled": true,
+      "verification_status": "pending"
+    },
+    {
+      "code": "ANRF",
+      "name": "Anusandhan National Research Foundation",
+      "ministry": "Department of Science and Technology",
+      "home_url": "https://anrf.gov.in/",
+      "listing_urls": ["https://anrf.gov.in/", "https://www.anrfonline.in/"],
+      "scraper": "scrapers.anrf_scraper.ANRFScraper",
+      "enabled": true,
+      "verification_status": "pending"
+    },
+    {
+      "code": "DBT",
+      "name": "Department of Biotechnology",
+      "ministry": "Ministry of Science and Technology",
+      "home_url": "https://dbtindia.gov.in/",
+      "listing_urls": ["https://dbtindia.gov.in/latest-announcement"],
+      "scraper": "scrapers.dbt_scraper.DBTScraper",
+      "enabled": true,
+      "verification_status": "pending"
+    },
+    {"code": "BIRAC", "name": "Biotechnology Industry Research Assistance Council", "ministry": "Department of Biotechnology", "home_url": "https://birac.nic.in/", "listing_urls": ["https://birac.nic.in/cfp.php"], "scraper": "scrapers.generic_scraper.GenericListingScraper", "enabled": false, "verification_status": "pending"},
+    {"code": "STARTUPINDIA", "name": "Startup India", "ministry": "DPIIT, Ministry of Commerce and Industry", "home_url": "https://www.startupindia.gov.in/", "listing_urls": [], "scraper": "scrapers.generic_scraper.GenericListingScraper", "enabled": false, "verification_status": "pending"},
+    {"code": "MEITY", "name": "Ministry of Electronics and IT", "ministry": "MeitY", "home_url": "https://www.meity.gov.in/", "listing_urls": [], "scraper": "scrapers.generic_scraper.GenericListingScraper", "enabled": false, "verification_status": "pending"},
+    {"code": "MSME", "name": "Ministry of MSME", "ministry": "Ministry of MSME", "home_url": "https://msme.gov.in/", "listing_urls": [], "scraper": "scrapers.generic_scraper.GenericListingScraper", "enabled": false, "verification_status": "pending"},
+    {"code": "AIM", "name": "Atal Innovation Mission", "ministry": "NITI Aayog", "home_url": "https://aim.gov.in/", "listing_urls": [], "scraper": "scrapers.generic_scraper.GenericListingScraper", "enabled": false, "verification_status": "pending"},
+    {"code": "TDB", "name": "Technology Development Board", "ministry": "Department of Science and Technology", "home_url": "https://tdb.gov.in/", "listing_urls": [], "scraper": "scrapers.generic_scraper.GenericListingScraper", "enabled": false, "verification_status": "pending"},
+    {"code": "MSINS", "name": "Maharashtra State Innovation Society", "ministry": "Government of Maharashtra", "home_url": "https://msins.in/", "listing_urls": [], "scraper": "scrapers.generic_scraper.GenericListingScraper", "enabled": false, "verification_status": "pending"},
+    {"code": "IDEX", "name": "iDEX – Innovations for Defence Excellence", "ministry": "Ministry of Defence", "home_url": "https://idex.gov.in/", "listing_urls": [], "scraper": "scrapers.generic_scraper.GenericListingScraper", "enabled": false, "verification_status": "pending"}
+  ]
+}

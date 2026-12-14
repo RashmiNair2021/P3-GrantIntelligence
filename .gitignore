@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+data/*.db
+data/*.json
+documents/*
+!documents/.gitkeep
+logs/*
+!logs/.gitkeep
+.pytest_cache/
+*.egg-info/
+.DS_Store
+screenshots/tmp/

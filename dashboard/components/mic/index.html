@@ -1,0 +1,122 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/>
+<style>
+  :root{--navy:#0b1f44;--teal:#0f766e;--teal2:#14b8a6;--muted:#64748b}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:transparent;color:#0f172a}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 4px 4px}
+  .prompt{font-weight:700;font-size:18px;color:var(--navy);text-align:center}
+  .dark .prompt{color:#e2e8f0}
+  .mic{width:118px;height:118px;border-radius:50%;border:0;cursor:pointer;position:relative;
+       background:linear-gradient(135deg,var(--navy),var(--teal));box-shadow:0 12px 30px rgba(15,118,110,.35);
+       display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  .mic:hover{transform:scale(1.04)} .mic:focus-visible{outline:3px solid var(--teal2);outline-offset:4px}
+  .mic svg{width:46px;height:46px;fill:#fff}
+  .mic.rec{background:linear-gradient(135deg,#b91c1c,#ef4444);box-shadow:0 0 0 0 rgba(239,68,68,.6);animation:pulse 1.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 22px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+  canvas{width:min(520px,92vw);height:56px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  button.b{border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;border:1px solid #cbd5e1;background:#fff;font-size:14px}
+  button.b.p{background:var(--teal);color:#fff;border-color:var(--teal)} button.b:disabled{opacity:.45;cursor:not-allowed}
+  .live{min-height:22px;max-width:620px;text-align:center;color:#334155;font-size:14px}
+  .dark .live{color:#cbd5e1}
+  .help{font-size:12px;color:var(--muted);text-align:center;max-width:560px}
+  .t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+</style></head>
+<body><div class="wrap" id="root">
+  <div class="prompt" id="prompt">Tell us about your startup idea.</div>
+  <button class="mic" id="mic" aria-label="Start recording"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg></button>
+  <canvas id="wave" width="1040" height="112" aria-hidden="true"></canvas>
+  <div class="row">
+    <button class="b p" id="start">● Start Recording</button>
+    <button class="b" id="stop" disabled>■ Stop Recording</button>
+    <span class="t" id="timer">00:00</span>
+  </div>
+  <div class="live" id="live" aria-live="polite"></div>
+  <div class="help" id="help">Your browser will ask for microphone permission. Allow it to record. Works over HTTPS on Chrome, Edge, Safari and Android. Recordings are not stored unless you consent.</div>
+</div>
+<script>
+const MAX_SECONDS = 120;
+let args = {}, mediaRec=null, chunks=[], stream=null, ctx=null, analyser=null, raf=null, recog=null,
+    finalText="", interim="", t0=0, tick=null, sent=false;
+function send(type, data){ window.parent.postMessage(Object.assign({isStreamlitMessage:true, type}, data), "*"); }
+function setValue(v){ send("streamlit:setComponentValue", {value:v, dataType:"json"}); }
+function height(){ send("streamlit:setFrameHeight", {height: document.getElementById("root").scrollHeight + 12}); }
+window.addEventListener("message", e=>{
+  if(!e.data || e.data.type!=="streamlit:render") return;
+  args = e.data.args || {};
+  if(args.prompt) document.getElementById("prompt").innerText = args.prompt;
+  if(args.help) document.getElementById("help").innerText = args.help;
+  document.body.classList.toggle("dark", !!args.dark);
+  height();
+});
+send("streamlit:componentReady", {apiVersion:1});
+
+const $ = id=>document.getElementById(id);
+function draw(){
+  const c=$("wave"), g=c.getContext("2d"); g.clearRect(0,0,c.width,c.height);
+  if(!analyser){ g.fillStyle="#cbd5e1"; for(let i=0;i<64;i++){ g.fillRect(i*16+4,52,8,8);} return; }
+  const data=new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data);
+  for(let i=0;i<64;i++){ const v=data[i*2]/255, h=Math.max(6,v*104);
+    const grd=g.createLinearGradient(0,0,0,112); grd.addColorStop(0,"#14b8a6"); grd.addColorStop(1,"#0b1f44");
+    g.fillStyle=grd; g.fillRect(i*16+4,(112-h)/2,8,h); }
+  raf=requestAnimationFrame(draw);
+}
+draw();
+
+function startRecognition(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ $("live").innerText="Live transcription isn't available in this browser; your audio will be transcribed on the server, or you can type your idea."; return; }
+  recog = new SR(); recog.continuous = true; recog.interimResults = true;
+  recog.lang = args.lang_tag || "en-IN";
+  recog.onresult = ev=>{ interim=""; for(let i=ev.resultIndex;i<ev.results.length;i++){ const r=ev.results[i];
+      if(r.isFinal) finalText += r[0].transcript + " "; else interim += r[0].transcript; }
+    $("live").innerText = (finalText + interim).trim(); height(); };
+  recog.onerror = ev=>{ if(ev.error==="not-allowed") $("live").innerText="Microphone permission denied. Enable it in your browser's site settings and reload."; };
+  recog.onend = ()=>{ if(mediaRec && mediaRec.state==="recording"){ try{recog.start();}catch(e){} } };
+  try{ recog.start(); }catch(e){}
+}
+
+async function start(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $("live").innerText="Microphone access requires HTTPS and a modern browser. Please type your idea instead."; return; }
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch(e){ $("live").innerText="Microphone permission was blocked. Allow it from the address-bar lock icon, then try again."; return; }
+  finalText=""; interim=""; chunks=[]; sent=false;
+  ctx = new (window.AudioContext||window.webkitAudioContext)(); analyser = ctx.createAnalyser(); analyser.fftSize=256;
+  ctx.createMediaStreamSource(stream).connect(analyser); cancelAnimationFrame(raf); draw();
+  const mime = ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(m=>window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+  mediaRec = new MediaRecorder(stream, mime?{mimeType:mime}:undefined);
+  mediaRec.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
+  mediaRec.onstop = finish;
+  mediaRec.start(500);
+  if(args.live_transcription !== false) startRecognition();
+  $("mic").classList.add("rec"); $("mic").setAttribute("aria-label","Stop recording");
+  $("start").disabled=true; $("stop").disabled=false; $("live").innerText = $("live").innerText || "Listening…";
+  t0=Date.now(); tick=setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000);
+    $("timer").innerText=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+    if(s>=MAX_SECONDS) stop(); },250);
+}
+function stop(){
+  if(!mediaRec || mediaRec.state!=="recording") return;
+  mediaRec.stop(); if(recog){ try{recog.stop();}catch(e){} }
+  clearInterval(tick); $("mic").classList.remove("rec"); $("mic").setAttribute("aria-label","Start recording");
+  $("start").disabled=false; $("stop").disabled=true;
+}
+function finish(){
+  stream.getTracks().forEach(t=>t.stop()); analyser=null; if(ctx) ctx.close();
+  const blob = new Blob(chunks, {type: mediaRec.mimeType || "audio/webm"});
+  $("live").innerText = (finalText+interim).trim() ? "Processing… " : "Processing audio…";
+  const reader = new FileReader();
+  reader.onloadend = ()=>{
+    const b64 = String(reader.result).split(",")[1] || "";
+    setValue({transcript:(finalText+interim).trim(), audio_b64: blob.size < 12*1024*1024 ? b64 : "",
+              mime: blob.type, seconds: Math.round((Date.now()-t0)/1000), lang_tag: args.lang_tag||"", nonce: Date.now()});
+    $("live").innerText = (finalText+interim).trim() || "Recorded. Review the transcription below.";
+    height();
+  };
+  reader.readAsDataURL(blob);
+}
+$("mic").onclick = ()=> (mediaRec && mediaRec.state==="recording") ? stop() : start();
+$("start").onclick = start; $("stop").onclick = stop;
+window.addEventListener("load", height); setTimeout(height, 300);
+</script></body></html>

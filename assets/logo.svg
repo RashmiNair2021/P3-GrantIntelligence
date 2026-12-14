@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="P3 logo">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1f44"/><stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#g)"/>
+  <rect x="47" y="24" width="26" height="44" rx="13" fill="#ffffff"/>
+  <path d="M36 58a24 24 0 0 0 48 0" fill="none" stroke="#5eead4" stroke-width="6" stroke-linecap="round"/>
+  <line x1="60" y1="82" x2="60" y2="94" stroke="#5eead4" stroke-width="6" stroke-linecap="round"/>
+  <text x="60" y="54" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="16" fill="#0b1f44">P3</text>
+</svg>
