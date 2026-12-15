@@ -160,8 +160,8 @@ def get_retriever(rebuild: bool = False) -> HybridRetriever:
     with _lock:
         if _retriever is not None and not rebuild:
             # rebuild automatically if opportunities were added/removed since the last build
-            current = len(list_opportunities(approved_only=True))
-            rebuild = current != len(_retriever.ids)
+            current = {o.id: o.data for o in list_opportunities(approved_only=True)}
+            rebuild = current != {oid: s.model_dump(mode="json") for oid, s in _retriever.schemes.items()}
         if _retriever is None or rebuild:
             _retriever = HybridRetriever().build()
         return _retriever

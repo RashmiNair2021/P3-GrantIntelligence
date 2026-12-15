@@ -52,7 +52,12 @@ def evaluate(s: FundingSchema, p: StartupProfileSchema, today: date | None = Non
         bool(s.applicant_types) and not (set(s.applicant_types) & INDUSTRY_TYPES)
         and bool(set(s.applicant_types) & ACADEMIC_TYPES))
     direct = None if not s.applicant_types and s.is_research_grant_academic_only is None else not academic_only
-    if academic_only:
+    if "fellowship" in s.scheme_name.lower():
+        direct = False
+        add(CriterionCheck(criterion="Individual fellowship", official_requirement="Confirm personal qualifications and host requirements in the fellowship guidelines.",
+            user_status=p.entity_type or "Not provided", result="mismatch" if p.entity_type in ("LLP", "Private Limited Company", "Partnership Firm") else "unknown", mandatory=True,
+            missing_information="Individual applicant qualifications", source=_src(s, r"fellowship")))
+    elif academic_only:
         if is_academic_user:
             add(CriterionCheck(criterion="Applicant category", official_requirement="Academic / research institutions "
                                "(principal investigator based)", user_status=p.entity_type or "", result="match",
@@ -247,7 +252,7 @@ def _summary(status: str, checks: list[CriterionCheck], direct: bool | None) -> 
     unknown = [c.criterion for c in checks if c.mandatory and c.result == "unknown"]
     parts = [LABELS[status] + "."]
     if direct is False:
-        parts.append("This is an academic/research grant – not directly available to startups.")
+        parts.append("Direct startup funding has not been established.")
     if fails:
         parts.append("Failed: " + ", ".join(fails) + ".")
     if conds:

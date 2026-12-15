@@ -20,7 +20,7 @@ def speakable(text: str, max_chars: int = 1500) -> str:
 
 def browser_tts_html(text: str, lang: str = "en", label: str = "🔊 Listen") -> str:
     """Return an HTML snippet with Play/Stop buttons using window.speechSynthesis."""
-    payload = json.dumps(speakable(text))
+    payload = json.dumps(speakable(text)).replace("<", "\\u003c")
     tag = BCP47.get(lang, "en-IN")
     return f"""
 <div style="display:flex;gap:8px;font-family:Inter,system-ui,sans-serif">

@@ -2,9 +2,9 @@
   "_note": "Relevance score weights (sum normalised to 100). Eligibility is evaluated separately and is never overridden by relevance.",
   "weights": {
     "domain_relevance": 30,
-    "stage_compatibility": 20,
+    "stage_compatibility": 15,
     "funding_compatibility": 15,
-    "technology_relevance": 15,
+    "technology_relevance": 20,
     "purpose_compatibility": 10,
     "geography_compatibility": 5,
     "application_readiness": 5

@@ -82,6 +82,12 @@ def rule_based_extract(title: str, text: str, pages: list[dict], agency: str, mi
     if max_amt:
         ref(next(s for s in fund_sents if max_amt in parse_inr_amounts(s)))
 
+    # A budget component or annual allowance is not a programme ceiling.
+    if not re.search(r"(?:up\s*to|maximum|ceiling|not exceed|at most)", " ".join(fund_sents), re.I):
+        max_amt = None
+    if not re.search(r"(?:minimum|at least)", " ".join(fund_sents), re.I):
+        min_amt = None
+
     # --- dates / status
     closing = dv.extract_deadline(text)
     opening = dv.extract_opening(text)
@@ -120,7 +126,7 @@ def rule_based_extract(title: str, text: str, pages: list[dict], agency: str, mi
                        ("Individual Researchers / Faculty", r"\b(faculty|scientists?|principal investigators?|pi)\b"),
                        ("Individual Innovators", r"\b(individual innovators?|students?)\b"),
                        ("NGOs / Section 8", r"\b(ngos?|section 8|not-for-profit)\b")]:
-        if re.search(pat, " ".join(elig) or tl[:4000]):
+        if re.search(pat, " ".join(elig) or tl[:4000], re.I):
             applicants.append(label)
     industry_ok = any(a in applicants for a in ("Startups", "MSMEs", "Companies", "Individual Innovators"))
     academic_only = None

@@ -1,11 +1,4 @@
-"""DBT – Department of Biotechnology scraper.
-
-Verified structure (Dec 2026): https://dbtindia.gov.in/latest-announcement is
-a numbered table "S.No | Title | Details | Date" where every link reads
-"Details"; the title therefore comes from the row, and the date column is the
-posting date (not the deadline). Startup/industry biotech calls are often run
-with BIRAC; those links are recorded but not crawled here.
-"""
+"""DBT announcement table parser. Confirm current availability from scraper logs."""
 from __future__ import annotations
 
 from urllib.parse import urljoin

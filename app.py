@@ -22,6 +22,7 @@ except Exception:  # no secrets file locally
     pass
 
 from config.settings import get_settings  # noqa: E402
+from dashboard import analytics
 from dashboard import (admin, chatbot, comparison, details, eligibility, home, nav, recommendations,  # noqa: E402
                        startup_profile, tracker)
 from dashboard.common import init_state, inject_css, language_options  # noqa: E402
@@ -34,16 +35,12 @@ logging.basicConfig(level=logging.INFO)
 def _boot() -> bool:
     init_db()
     s = get_settings()
-    if s.demo_mode:
-        from database.database_manager import list_opportunities
-        if not list_opportunities(include_demo=True):
-            from scripts.seed_demo_data import seed
-            seed()
-            from intelligence.hybrid_retriever import get_retriever
-            get_retriever(rebuild=True)
-    if s.is_production:
+    if s.is_production or os.getenv("P3_SCHEDULE") == "1":
         from scheduler.scheduler import start_scheduler
         start_scheduler()
+        if not s.demo_mode:
+            from scheduler.scheduler import refresh_if_due
+            refresh_if_due()
     return True
 
 
@@ -103,6 +100,7 @@ def main() -> None:
         "compare": st.Page(comparison.render, title="Compare", icon="⚖️", url_path="compare"),
         "assistant": st.Page(chatbot.render, title="AI Assistant", icon="💬", url_path="assistant"),
         "tracker": st.Page(tracker.render, title="My Tracker", icon="📌", url_path="tracker"),
+        "analytics": st.Page(analytics.render, title="Analytics", icon="📈", url_path="analytics"),
         "admin": st.Page(admin.render, title="Admin", icon="🛠️", url_path="admin"),
     }
     nav.PAGES.clear()

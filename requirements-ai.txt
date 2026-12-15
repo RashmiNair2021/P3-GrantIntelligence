@@ -1,6 +1,6 @@
 # Optional heavy AI components – install on a VM with >= 8 GB RAM (GPU optional).
 # The app detects each one automatically and falls back gracefully when absent.
--r requirements.txt
+-r requirements-voice.txt
 faster-whisper>=1.0          # server-side multilingual speech recognition
 sentence-transformers>=3.0   # BGE-M3 / multilingual embeddings + cross-encoder reranker
 transformers>=4.44

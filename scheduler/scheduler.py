@@ -45,9 +45,39 @@ def _reminder_job():
     log.info("Reminders sent: %s", send_due_reminders())
 
 
+def refresh_if_due():
+    from database.database_manager import homepage_stats
+    from datetime import datetime, timezone, timedelta
+    last = homepage_stats()["last_data_update"]
+    if last is None or datetime.now(timezone.utc) - last.replace(tzinfo=timezone.utc) > timedelta(hours=12):
+        _sched.add_job(_scrape_job, "date", id="startup", replace_existing=True)
+
+
+def backup():
+    """Use the SQLite online backup API. Managed Postgres needs provider backups."""
+    from database.database_manager import get_engine
+    from datetime import date
+    import sqlite3
+    engine = get_engine()
+    if engine.dialect.name != "sqlite":
+        return
+    folder = BASE_DIR / "data" / "backups"
+    folder.mkdir(parents=True, exist_ok=True)
+    src = engine.raw_connection()
+    target = sqlite3.connect(folder / f"{date.today()}.db")
+    try:
+        src.driver_connection.backup(target)
+    finally:
+        target.close()
+        src.close()
+    for old in sorted(folder.glob("????-??-??.db"))[:-7]:
+        old.unlink()
+
+
 def _configure(sched: BackgroundScheduler) -> None:
     cfg = load_schedule()
     tz = get_settings().timezone
+    sched.add_job(backup, CronTrigger(hour=2, minute=10, timezone=tz), id="backup", replace_existing=True)
     sched.add_job(_scrape_job, CronTrigger(hour=cfg["scrape_hours"], minute=cfg["scrape_minute"], timezone=tz),
                   id="scrape", replace_existing=True, max_instances=1, coalesce=True, misfire_grace_time=3600)
     sched.add_job(_reminder_job, CronTrigger(hour=cfg["reminder_hour"], minute=0, timezone=tz),

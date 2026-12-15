@@ -22,16 +22,16 @@ def deadlines_ics(schemes: list[FundingSchema]) -> bytes:
         ev = Event()
         ev.add("uid", f"{s.scheme_id or abs(hash(s.scheme_name))}-{s.closing_date}@p3")
         ev.add("summary", f"Deadline: {s.scheme_name[:120]}")
-        start = datetime.combine(s.closing_date, time(17, 0), tzinfo=IST)
+        start = datetime.fromisoformat(s.closes_at) if s.closes_at else s.closing_date
         ev.add("dtstart", start)
-        ev.add("dtend", start + timedelta(hours=1))
+        ev.add("dtend", start + (timedelta(hours=1) if s.closes_at else timedelta(days=1)))
         ev.add("dtstamp", datetime.now(IST))
         ev.add("description", f"{s.funding_agency}\nApply: {s.application_url or s.source_url}\n"
                               f"Official source: {s.official_pdf_url or s.source_url}\n"
                               f"Last verified: {s.last_verified}\n"
                               "Time shown is indicative; check the official portal for the exact closing time.")
         ev.add("url", s.application_url or s.source_url)
-        for days in (7, 1):
+        for days in (30, 15, 7, 3, 1):
             a = Alarm()
             a.add("action", "DISPLAY")
             a.add("description", f"{s.scheme_name[:80]} closes in {days} day(s)")

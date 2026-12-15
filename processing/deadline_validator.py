@@ -112,6 +112,16 @@ def classify_status(s: FundingSchema, today: date | None = None) -> str:
     today = today or datetime.now(IST).date()
     if s.application_status == "withdrawn":
         return "withdrawn"
+    if s.closes_at and today == datetime.now(IST).date() and datetime.now(IST) >= datetime.fromisoformat(s.closes_at):
+        return "closed"
+    if s.last_verified and not s.is_demo and (s.is_rolling or not s.closing_date or s.closing_date >= today):
+        try:
+            if (today - datetime.fromisoformat(s.last_verified).date()).days > 1:
+                return "verification_required"
+        except ValueError:
+            return "verification_required"
+    if s.date_conflict:
+        return "verification_required"
     if s.is_rolling or s.application_status == "rolling":
         # Rolling calls are only "active" if the source currently states acceptance
         return "rolling" if s.last_verified else "verification_required"

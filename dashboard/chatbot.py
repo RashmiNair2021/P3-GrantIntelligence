@@ -21,7 +21,12 @@ def _answer(q: str) -> None:
     lang, _, _ = detect_language(q)
     q_en = to_english(q, lang)[0]
     recs = all_recs()
-    active = [r for r in recs if r.section == "active"] or recs
+    from processing.deadline_validator import section_for
+    active = [r for r in recs if section_for(r.scheme) == "active" and r.eligibility.status != "RED"]
+    if not active:
+        st.info("No active matches without a known eligibility failure. Run a new search to refresh your profile.")
+        return
+    recs = active
     focus = [st.session_state.selected] if st.session_state.get("selected") and "this scheme" in q_en.lower() else None
     chunks = get_retriever().retrieve_chunks(q_en, focus or [r.opportunity_id for r in recs[:10]] or None)
     ans, cites = answer_question(q_en, chunks, current_profile(), active)

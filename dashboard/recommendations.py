@@ -19,7 +19,7 @@ from notifications.notification_manager import update_prefs
 from voice.text_to_speech import browser_tts_html
 from voice.translation import translate
 
-SECTION_TITLES = {"active": "✅ Verified Active", "upcoming": "🗓️ Upcoming Calls", "recurring": "🔁 Recurring Schemes",
+SECTION_TITLES = {"active": "✅ Open calls · check eligibility", "upcoming": "🗓️ Upcoming Calls", "recurring": "🔁 Recurring Schemes",
                   "recently_closed": "⏹️ Recently Closed", "verification_required": "🔍 Requires Verification"}
 
 
@@ -107,7 +107,7 @@ def _actions(r, prefix: str) -> None:
                        help="No official document stored for this call.")
     link = s.application_url or s.source_url
     if link:
-        cols[5].link_button("Apply ↗", link, use_container_width=True)
+        cols[5].link_button("Official portal ↗", link, use_container_width=True)
 
 
 def render() -> None:
@@ -120,18 +120,24 @@ def render() -> None:
             st.switch_page(nav.PAGES["home"])
         return
     recs = all_recs()
-    active = secs["active"]
+    active = [r for r in secs["active"] if r.eligibility.status != "RED"]
+    st.caption("Open means the listing deadline is current. Read the official notice to confirm applicant type and any restrictions.")
     st.markdown("## Your Personalised Funding Dashboard")
     st.caption(f"For: {p.startup_idea}")
+    from database.database_manager import homepage_stats
+    from datetime import datetime, timezone, timedelta
+    current = homepage_stats()
+    new_count = sum(o.first_seen.replace(tzinfo=timezone.utc) > datetime.now(timezone.utc) - timedelta(days=7) for o in list_opportunities(approved_only=True))
+    st.caption(f"{current['verified_active_calls']} open across agencies · {new_count} first seen in the past seven days")
     m = st.columns(5)
-    m[0].metric("Total matching", len(recs))
-    m[1].metric("Meets verified criteria", sum(r.eligibility.status == "GREEN" for r in recs))
-    m[2].metric("Potentially eligible", sum(r.eligibility.status in ("YELLOW", "ORANGE") for r in recs))
+    m[0].metric("Open matches", len(active))
+    m[1].metric("Meets verified criteria", sum(r.eligibility.status == "GREEN" for r in active))
+    m[2].metric("Potentially eligible", sum(r.eligibility.status in ("YELLOW", "ORANGE") for r in active))
     m[3].metric("Closing soon (≤15 d)", sum(r.days_remaining is not None and 0 <= r.days_remaining <= 15 for r in active))
     m[4].metric("Saved", len(saved_ids()))
 
     lang = st.session_state.ui_lang
-    summary = (f"We found {len(active)} verified active funding opportunities for your idea. " +
+    summary = (f"We found {len(active)} open calls to review for your idea. " +
                (f"The top match is {active[0].scheme.scheme_name}, with eligibility status "
                 f"{active[0].eligibility.label}." if active else t("no_match")))
     if lang != "en":
@@ -183,6 +189,8 @@ def render() -> None:
     st.markdown("### ⬇️ Export")
     demo = get_settings().demo_mode
     c = st.columns(4)
+    import json
+    st.download_button("Personalised matches, evidence and checklist (JSON)", json.dumps([r.model_dump(mode="json") for r in recs], ensure_ascii=False, indent=2), "P3.json", "application/json")
     c[0].download_button("Recommendation Report (PDF)", recommendation_report(p, active[:15] or recs[:15], demo),
                          "P3_Recommendation_Report.pdf", "application/pdf", use_container_width=True)
     c[1].download_button("Matching Opportunities (Excel)", matches_xlsx(p, recs, demo), "P3_Matches.xlsx",

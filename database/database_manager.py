@@ -160,6 +160,7 @@ def save_opportunity(db: Session, scheme: FundingSchema, agency: FundingAgency |
     changes = diff_schemes(FundingSchema(**row.data), scheme)
     row.last_verified = now
     if not changes:
+        row.data = {**row.data, **{k: payload[k] for k in ("last_verified", "closes_at", "date_conflict")}}
         return row, "unchanged"
     record_changes(db, row.id, changes)
     row.data = payload

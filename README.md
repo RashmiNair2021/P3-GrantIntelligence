@@ -1,4 +1,6 @@
-# P3 – AI-Powered Funding Discovery and Application Readiness Platform
+# P3 – Voice-Enabled Intelligent Grant Discovery System
+
+[Start here on Windows or Docker](START-HERE.md) · [Live collection test report](docs/TESTING_REPORT.md)
 
 > **Speak Your Idea. Discover Your Funding.**
 
@@ -33,7 +35,7 @@ Built for startup founders, innovators, researchers, university incubation centr
 | **Eligibility engine** | Deterministic rules for 14 criteria → GREEN / YELLOW / ORANGE / RED / GREY. Academic-only research grants are never labelled as direct startup funding. The LLM only *explains* the result and cannot override a failed mandatory condition. |
 | **Ranking** | Explainable 0–100 relevance score with configurable weights (`config/ranking_weights.json`). Unknown inputs score neutral and lower the reported evidence coverage. Separate Relevance, Eligibility, Readiness and Information-Confidence indicators. Ordered by eligibility → relevance → readiness → urgency. |
 | **Active-call verification** | IST deadlines; opening dates, withdrawals, corrigenda/extensions and rolling calls handled. Results are split into Verified Active, Upcoming, Recurring, Recently Closed (≤60 days) and Requires Verification. |
-| **Pages** | Home · Understanding Your Idea · Funding Dashboard · Opportunity Details · Eligibility Analysis · Compare (≤5) · AI Assistant (RAG with page citations, voice) · My Tracker (8 stages, checklists, notes, reminders) · Admin. |
+| **Pages** | Home · Understanding Your Idea · Funding Dashboard · Opportunity Details · Eligibility Analysis · Compare (≤5) · AI Assistant (RAG with page citations, voice) · My Tracker (8 stages, checklists, notes, reminders) · Analytics · Admin. |
 | **Automation** | APScheduler (06:00 & 18:00 IST, configurable) in-process or as a dedicated worker, plus a GitHub Actions backup. Change detection (deadline extended, eligibility updated, link revised, corrigendum, withdrawn). In-app, email, Telegram and WhatsApp-API notifications with consent, unsubscribe and duplicate prevention. 30/15/7/3/1-day reminders. |
 | **Exports** | Recommendation report (PDF), comparison (PDF), eligibility analysis (PDF), readiness checklist (PDF), matches (Excel), funding database (CSV), deadline calendar (ICS with alarms). Each includes generation date, startup summary, findings, official sources and last-verified date. |
 | **Security & privacy** | Guest access, bcrypt accounts with explicit consent, HMAC-signed API tokens, admin role checks, rate limiting, upload type/size limits, user-controlled deletion, audit log, secrets kept in env only. Startup descriptions and recordings are never used for training. |
@@ -98,7 +100,7 @@ Other tables: `research_domains`, `scraper_logs`, `user_preferences`, `audit_log
 ## Quick start
 
 ```bash
-git clone https://github.com/<your-account>/P3-GrantIntelligence.git
+git clone -b voice-live-20261215 https://github.com/RashmiNair2021/P3-GrantIntelligence.git
 cd P3-GrantIntelligence
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -109,17 +111,11 @@ streamlit run app.py                                  # http://localhost:8501
 uvicorn api.main:app --port 8000                      # optional REST API, docs at /docs
 ```
 
-To see the interface before scraping, set `P3_DEMO_MODE=true`. This seeds **fictional** demonstration calls through the
-real extraction pipeline. They are prefixed `[DEMO]`, stored with `is_demo=true` and shown under a striped
-"DEMONSTRATION DATA" banner, and they are hidden whenever demo mode is off.
+The normal launch uses live sources only. Test data belongs in the isolated test suite.
 
 ## Windows / VS Code setup
-1. Install **Python 3.11+** from python.org (tick "Add to PATH") and **Git**.
-2. Install **Tesseract OCR** (UB Mannheim build) and add `C:\Program Files\Tesseract-OCR` to PATH. Include the Hindi and other Indic language data if you need Indic OCR.
-3. Open the folder in **VS Code**, install the *Python* extension, then press `Ctrl+Shift+P` → *Python: Create Environment* → venv → `requirements.txt`.
-4. Copy `.env.example` to `.env` and edit it.
-5. Run `scripts\start_local.bat` (starts the API and UI), or use the VS Code terminal: `streamlit run app.py`.
-6. Debugging: add a launch configuration with `"module": "streamlit", "args": ["run", "app.py"]`.
+
+Follow [START-HERE.md](START-HERE.md).
 
 ## Ollama & optional AI models
 P3 runs fully on CPU **without** any model downloads. Each heavy component switches on automatically when installed:
@@ -162,7 +158,7 @@ the schedule and view logs and change history from the **Admin** page.
 pip install -r requirements-dev.txt
 python -m pytest -q
 ```
-56 tests cover deadline parsing and active-call rules, extensions/corrigenda, withdrawn and rolling calls,
+59 tests cover deadline parsing and active-call rules, extensions/corrigenda, withdrawn and rolling calls,
 deduplication (including keeping annual editions separate), change detection, value validation against the source,
 prompt-injection sanitising, all eligibility states, academic-only categorisation, ranking coverage, the 8 required
 startup ideas, multilingual queries (English, Hindi, Marathi, Malayalam, Tamil), code-mixed detection, scrapers
@@ -174,9 +170,9 @@ RBAC, all exports, and reminder de-duplication. See `docs/TESTING_REPORT.md`.
 The browser microphone needs **HTTPS**, and every option below provides it automatically.
 
 ### Option A – Free MVP: Streamlit Community Cloud + free PostgreSQL
-1. Push this repository to GitHub (`git init && git add . && git commit -m "P3" && git branch -M main && git remote add origin https://github.com/<you>/P3-GrantIntelligence.git && git push -u origin main`).
+1. Use the GitHub branch linked in START-HERE.md.
 2. Create a free PostgreSQL database (Neon or Supabase) and copy its connection string.
-3. Go to share.streamlit.io → *New app* → choose the repo, branch `main`, file `app.py`.
+3. Go to share.streamlit.io → *New app* → choose the repo, branch `voice-live-20261215`, file `app.py`.
 4. In *Advanced settings → Secrets*, add:
    ```toml
    P3_DATABASE_URL = "postgresql+psycopg://…"
@@ -226,17 +222,14 @@ Captured from the running app with **demonstration data** (`docs/screenshots/`):
 |---|---|
 | Mic button does nothing | The site must be served over HTTPS (or localhost). Allow the microphone in the browser's site settings. Firefox has no Web Speech API: use upload or typing, or enable server Whisper. |
 | "Server speech recognition is not installed" | Expected on free hosting. Install `requirements-ai.txt` on a VM. |
-| Empty dashboard / "database is empty" | Run the scrapers (Admin → Run Scraper) or set `P3_DEMO_MODE=true` to preview. |
+| Empty dashboard / "database is empty" | Run the scrapers (Admin → Run Scraper). |
 | Scraper finds 0 calls | Portal layouts change. Run `python -m scripts.verify_sources`, then update `listing_urls` in `config/websites.json`. Check the Admin → Logs tab for robots or 403 messages. |
 | OCR failures | Install Tesseract plus language packs (`tesseract-ocr-hin`, etc.) and confirm `tesseract --version` works. |
 | Non-English idea poorly understood | Install IndicTrans2 or run Ollama. Otherwise the glossary fallback covers only key concepts, so review the editable profile. |
 | `psycopg` errors | Use the `postgresql+psycopg://` URL scheme and `sslmode=require` for hosted Postgres. |
 
 ## Known limitations
-* **Live data has not been fetched yet.** The DST, ANRF and DBT portals were unreachable from the build environment, so the
-  scrapers were tested against saved HTML/PDF fixtures. The listing URLs in `config/websites.json` are candidates marked
-  `verification_status: pending`. Run `scripts/verify_sources.py` from a networked machine, adjust them, and run the scrapers
-  before going live.
+* DST and ANRF returned live data. DBT was unavailable during testing. See the testing report for evidence and limitations.
 * Government portals change layout often, so dedicated parsers need periodic maintenance. Low-confidence records go to Admin → Review.
 * Without server models, multilingual understanding relies on the browser's speech service and a key-concept glossary
   for Hindi, Marathi, Malayalam and Tamil. Full 12-language translation needs IndicTrans2 or Ollama.
@@ -244,14 +237,8 @@ Captured from the running app with **demonstration data** (`docs/screenshots/`):
 * Rule-based extraction can miss criteria written in unusual phrasing, so always confirm with the official guidelines. P3 shows confidence and evidence coverage for this reason.
 
 ## Estimated monthly cost
-Indicative only. **Check current provider pricing before activating anything paid.**
 
-| Setup | What you get | Indicative cost |
-|---|---|---|
-| Streamlit Community Cloud + free Neon/Supabase Postgres + GitHub Actions | Full app, browser voice, TF-IDF matching, scheduled scraping | ₹0 |
-| Render starter web service + basic Postgres + 2 GB disk | Always-on, persistent PDFs | roughly US$15–25 |
-| CPU VM 4 vCPU/16 GB (Whisper small, IndicTrans2, Qwen2.5:3B) | Full on-server AI | roughly US$40–90 |
-| GPU VM (T4/L4 class) | Fast Whisper large-v3, 7B+ LLMs | roughly US$250–600 (or pay per hour) |
+Local operation uses your own machine. For independent operation budget for persistent CPU hosting, disk and backups. Check provider rates before subscribing.
 
 ## License
 MIT. Funding information belongs to the respective government agencies, so always rely on the official guidelines.

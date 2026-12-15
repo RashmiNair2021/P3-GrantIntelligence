@@ -1,12 +1,4 @@
-"""DST – Department of Science and Technology scraper.
-
-Verified structure (Dec 2026): https://dst.gov.in/call-for-proposals is a
-Drupal table "Title | Attachment | Start Date | End Date" (dd/mm/yyyy). Titles
-link to detail pages under /callforproposals/<slug> whose "Date:" field reads
-"Monday, April 20, 2026 to Friday, June 5, 2026". Applications are submitted on
-https://onlinedst.gov.in (e-PMS). Rows mentioning corrigendum/extension are
-linked to their parent call by the manager.
-"""
+"""DST official CMS initiatives feed with a legacy HTML table parser."""
 from __future__ import annotations
 
 from urllib.parse import urljoin
@@ -22,7 +14,7 @@ class DSTScraper(BaseScraper):
     agency_name = "Department of Science and Technology"
     ministry = "Ministry of Science and Technology"
     home_url = "https://dst.gov.in/"
-    listing_urls = ["https://dst.gov.in/call-for-proposals"]
+    listing_urls = ["https://www.dst.gov.in/offerings/call-for-proposals"]
     allowed_hosts = ("dst.gov.in", "onlinedst.gov.in")
 
     @staticmethod
@@ -71,3 +63,71 @@ class DSTScraper(BaseScraper):
                         it.pdf_links.append((title, u))
                 items.append(it)
         return items or super().parse_listing(soup, listing_url)
+
+    def discover(self):
+        if not any("/offerings/" in u for u in self.listing_urls):
+            return super().discover()
+        items = []
+        for page in range(1, 6):
+            url = ("https://www.dst.gov.in/cms/wp-json/post-page/initiatives"
+                   f"?limit=10&page={page}&order=&search=")
+            response = self.fetch(url)
+            if response is None:
+                break
+            data = response.json()
+            for post in data["posts"]:
+                if post.get("post_status") == "publish":
+                    item = self.from_post(post, self.listing_urls[0])
+                    for doc in post["acf_data"].get("detailed_documents") or []:
+                        for file_id in doc.get("file") or []:
+                            if not str(file_id).isdigit():
+                                continue
+                            media = self.fetch(f"https://www.dst.gov.in/cms/wp-json/post-page/post?id={file_id}")
+                            if media is None:
+                                continue
+                            fields = media.json()["posts"]["acf_data"]
+                            for key in ("pdf", "pdf_both", "pdf_file"):
+                                file = fields.get(key)
+                                href = file.get("url", "") if isinstance(file, dict) else ""
+                                if href.startswith(("https://www.dst.gov.in/", "https://dst.gov.in/")) and self.is_pdf(href):
+                                    item.pdf_links.append((fields.get("title") or item.title, href))
+                                    break
+                    items.append(item)
+            if page >= int(data.get("total_pages", 1)):
+                break
+        if not items:
+            self.errors.append("DST returned no published entries. Check listing layout.")
+        return items
+
+    @staticmethod
+    def from_post(post, listing):
+        import base64
+        import re
+        from processing.deadline_validator import extract_deadline
+        acf = post["acf_data"]
+        title = acf.get("title") or post["post_title"]
+        token = base64.b64encode(f"id-{int(post['ID'])}".encode()).decode().rstrip("=")[::-1]
+        url = urljoin(listing, "/offerings/initiative/details/" + post["post_name"] + "-" + token)
+        body = BeautifulSoup((acf.get("description") or "") + "\n" + (acf.get("long_description") or ""), "lxml")
+        text = body.get_text(" ", strip=True)
+        dates = [d for d, _ in parse_dates(title)]
+        start, end = None, extract_deadline(text)
+        if len(dates) == 2 and " to " in title.lower():
+            start, end = dates
+        if m := re.search(r"start from.{0,20}", text, re.I):
+            found = parse_dates(m[0])
+            if found:
+                start = found[0][0]
+        item = CallItem(title, url, listing, title, page_text=text, opening_hint=start, closing_hint=end)
+        for link in body.select("a[href]"):
+            href = link["href"].strip()
+            if href.startswith("https://upms.meity.gov.in"):
+                item.application_url = href
+            if DSTScraper.is_pdf(href) and href.startswith(("https://dst.gov.in/", "https://www.dst.gov.in/")):
+                item.pdf_links.append((title, href))
+        return item
+
+    def enrich_item(self, item):
+        if item.page_text:
+            return item
+        return super().enrich_item(item)

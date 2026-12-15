@@ -59,7 +59,7 @@ def test_dst_listing_and_robots(tmp_path):
         "https://dst.gov.in/call-for-proposals": ((FIX / "dst_listing.html").read_bytes(), 200),
         "https://dst.gov.in/sites/default/files/cfp_supra_2026.pdf": (pdf, 200),
     }
-    sc = DSTScraper(session=FakeSession(routes))
+    sc = DSTScraper({"listing_urls":["https://dst.gov.in/call-for-proposals"]}, session=FakeSession(routes))
     items = sc.discover()
     titles = [i.title for i in items]
     assert any("SUPRA" in t for t in titles)
@@ -91,7 +91,7 @@ def test_anrf_and_dbt_parsers():
     from bs4 import BeautifulSoup
     a = ANRFScraper(session=FakeSession({}))
     items = a.parse_listing(BeautifulSoup((FIX / "anrf_home.html").read_text(), "lxml"), "https://anrf.gov.in/")
-    assert any("MATRICS" in i.title for i in items) and a.default_academic_only
+    assert any("MATRICS" in i.title for i in items) and not a.default_academic_only  # Agency alone cannot determine eligibility
     from datetime import date
     pm = next(i for i in items if "Early Career" in i.title)  # announcement without a link
     assert pm.closing_hint == date(2027, 1, 15) and "anrfonline" in pm.application_url

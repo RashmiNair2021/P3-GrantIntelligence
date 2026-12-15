@@ -227,7 +227,7 @@ class BaseScraper:
         s = self.soup(item.url)
         if not s:
             return item
-        body = s.select_one("main, #content, .content, article") or s
+        body = s.select_one(".staticpage-wrapper, main, #content, .content, article") or s
         item.page_text = body.get_text("\n", strip=True)[:30000]
         for a in body.find_all("a", href=True):
             href = urljoin(item.url, a["href"])

@@ -14,3 +14,4 @@ logs/*
 *.egg-info/
 .DS_Store
 screenshots/tmp/
+data/

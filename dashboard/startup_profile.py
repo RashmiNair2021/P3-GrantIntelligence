@@ -41,6 +41,14 @@ def render() -> None:
 
     qs = follow_up_questions(p)
     if qs:
+        from voice.text_to_speech import browser_tts_html
+        from voice.translation import translate
+        import streamlit.components.v1 as components
+        prompts = " ".join(q[1] for q in qs)
+        lang = st.session_state.ui_lang
+        if lang != "en":
+            prompts = translate(prompts, "en", lang)[0]
+        components.html(browser_tts_html(prompts, lang, "Listen to optional questions"), height=48)
         st.markdown("<div class='p3-card'><b>A few quick questions</b> (optional – skip any) improve eligibility checks."
                     "</div>", unsafe_allow_html=True)
 

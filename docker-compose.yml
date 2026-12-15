@@ -1,0 +1,27 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      P3_ENVIRONMENT: production
+      P3_DEMO_MODE: "false"
+      P3_OLLAMA_URL: http://ollama:11434
+    ports: ["127.0.0.1:8501:8501"]
+    volumes:
+      - records:/app/data
+      - papers:/app/documents
+      - models:/home/p3/.cache
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    environment:
+      OLLAMA_MAX_LOADED_MODELS: 1
+      OLLAMA_KEEP_ALIVE: 1m
+    volumes:
+      - ollama:/root/.ollama
+volumes:
+  records:
+  papers:
+  models:
+  ollama:

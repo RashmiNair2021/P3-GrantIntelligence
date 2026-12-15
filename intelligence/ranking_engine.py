@@ -57,7 +57,7 @@ def _purpose(p: StartupProfileSchema, s: FundingSchema) -> float | None:
 
 def _geo(p: StartupProfileSchema, s: FundingSchema) -> float | None:
     if not s.geographical_restrictions:
-        return 1.0  # pan-India
+        return None  # No geographic evidence
     if not p.location:
         return None
     return 1.0 if any(g.lower() in p.location.lower() for g in s.geographical_restrictions) else 0.0

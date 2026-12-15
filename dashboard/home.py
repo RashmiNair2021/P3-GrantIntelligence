@@ -29,11 +29,24 @@ def _stats() -> None:
     cols = st.columns(4)
     for c, (v, l) in zip(cols, [(s["verified_active_calls"], "Verified active calls"),
                                 (s["funding_agencies"], "Funding agencies"),
-                                (s["research_domains"], "Research domains"), (last, "Last data update")]):
+                                (s["research_domains"], "Research domains"), (last, "Last update (UTC)")]):
         c.markdown(f"<div class='p3-stat'><div class='v' style='font-size:{'28px' if isinstance(v, int) else '15px'}'>"
                    f"{v}</div><div class='l'>{l}</div></div>", unsafe_allow_html=True)
+    from database.database_manager import session_scope
+    from database.models import ScraperLog
+    from sqlalchemy import select
+    with session_scope() as db:
+        for code in ("DST", "ANRF", "DBT"):
+            row = db.scalar(select(ScraperLog).where(ScraperLog.source_code == code)
+                            .order_by(ScraperLog.id.desc()).limit(1))
+            if row:
+                st.caption(f"{code} · {row.status} · {row.calls_found} listings · {row.documents_processed} documents · {len(row.errors or [])} errors")
+            else:
+                st.caption(f"{code} · waiting for first collection")
+    if st.button("Refresh collection status"):
+        st.rerun()
     if s["total"] == 0:
-        st.info("The funding database is empty. An administrator needs to run the scrapers (Admin → Run Scraper) "
+        st.info("No listings yet. Allow several minutes for background collection or use Admin → Run Scraper "
                 "before recommendations can be shown.")
 
 
@@ -62,8 +75,7 @@ def render() -> None:
 <div class='p3-hero'>
   <span class='p3-badge'>P3 · GRANT INTELLIGENCE</span>
   <div class='p3-title'>Speak Your Idea.<br/>Discover Your Funding.</div>
-  <p class='p3-sub'>Describe your startup in your own language and discover government funding opportunities
-  tailored to your innovation.</p>
+  <p class="p3-sub">Tell us about your idea. We will find the right funding opportunities for you.</p>
 </div>""", unsafe_allow_html=True)
 
     langs = {"auto": "Detect Language Automatically", **language_options()}
@@ -76,6 +88,7 @@ def render() -> None:
         consent = st.checkbox("Keep my recording after processing", value=False,
                               help="Off by default. Recordings are deleted right after transcription.")
 
+    st.caption("Browser transcription may send speech to your browser provider. For local-only transcription, upload an audio file to a local Whisper installation.")
     rec = mic_component(st.session_state.ui_lang if lang == "auto" else lang)
     if rec and rec.get("nonce") != st.session_state.get("last_nonce"):
         st.session_state.last_nonce = rec.get("nonce")
@@ -93,17 +106,20 @@ def render() -> None:
             _process_audio(up.getvalue(), up.name, lang, consent)
 
     st.markdown("##### ✍️ Type Your Idea / Edit Transcription")
-    st.session_state.idea_text = st.text_area(
-        "Your idea", value=st.session_state.idea_text, height=150, label_visibility="collapsed",
-        placeholder="e.g. We are building an AI system that detects poultry diseases from camera images…")
-
-    b1, b2 = st.columns([1, 1])
-    if b2.button("✨ Try an Example", use_container_width=True):
+    with st.form("discovery"):
+        idea = st.text_area("Your idea", value=st.session_state.idea_text, height=150,
+                            label_visibility="collapsed",
+                            placeholder="e.g. We are building an AI system that detects poultry diseases from camera images…")
+        b1, b2 = st.columns(2)
+        find = b1.form_submit_button(f"🔎 {t('find')}", type="primary", use_container_width=True)
+        example = b2.form_submit_button("✨ Try an Example", use_container_width=True)
+    if example:
         i = st.session_state.get("example_i", 0)
         st.session_state.idea_text = EXAMPLES[i % len(EXAMPLES)]
         st.session_state.example_i = i + 1
         st.rerun()
-    if b1.button(f"🔎 {t('find')}", type="primary", use_container_width=True):
+    if find:
+        st.session_state.idea_text = idea
         text = st.session_state.idea_text.strip()
         if len(text) < 15:
             st.error("Please describe your idea in a sentence or two.")

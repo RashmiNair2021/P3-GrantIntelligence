@@ -51,6 +51,8 @@ class FundingSchema(BaseModel):
     required_documents: list[str] = Field(default_factory=list)
     opening_date: date | None = None
     closing_date: date | None = None
+    closes_at: str | None = None
+    date_conflict: bool = False
     deadline_timezone: str = "Asia/Kolkata"
     application_status: ApplicationStatus = "verification_required"
     application_url: str = ""

@@ -1,5 +1,5 @@
 {
-  "_note": "DST, ANRF and DBT listing pages were checked on 14 Dec 2026 (structure confirmed via web fetch). Re-run `python -m scripts.verify_sources` periodically; portals change layout.",
+  "_note": "Use scraper logs for actual verification times.",
   "sources": [
     {
       "code": "DST",
@@ -7,11 +7,11 @@
       "ministry": "Ministry of Science and Technology",
       "home_url": "https://dst.gov.in/",
       "listing_urls": [
-        "https://dst.gov.in/call-for-proposals"
+        "https://www.dst.gov.in/offerings/call-for-proposals"
       ],
       "scraper": "scrapers.dst_scraper.DSTScraper",
       "enabled": true,
-      "verification_status": "structure confirmed 2026-12-14"
+      "verification_status": "Check latest scraper run"
     },
     {
       "code": "ANRF",
@@ -19,11 +19,11 @@
       "ministry": "Department of Science and Technology",
       "home_url": "https://anrf.gov.in/",
       "listing_urls": [
-        "https://anrf.gov.in/"
+        "https://www.anrfonline.in/ANRF/HomePage"
       ],
       "scraper": "scrapers.anrf_scraper.ANRFScraper",
       "enabled": true,
-      "verification_status": "structure confirmed 2026-12-14 (JS site; home-page announcements only without Playwright)"
+      "verification_status": "Check latest scraper run"
     },
     {
       "code": "DBT",
@@ -35,7 +35,7 @@
       ],
       "scraper": "scrapers.dbt_scraper.DBTScraper",
       "enabled": true,
-      "verification_status": "structure confirmed 2026-12-14"
+      "verification_status": "Check latest scraper run"
     },
     {
       "code": "BIRAC",
@@ -111,7 +111,7 @@
     },
     {
       "code": "IDEX",
-      "name": "iDEX \u2013 Innovations for Defence Excellence",
+      "name": "iDEX – Innovations for Defence Excellence",
       "ministry": "Ministry of Defence",
       "home_url": "https://idex.gov.in/",
       "listing_urls": [],

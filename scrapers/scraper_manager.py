@@ -99,17 +99,24 @@ def process_item(scraper: BaseScraper, item: CallItem, stats: dict) -> tuple[Fun
     scheme = extract_funding(item.title, full, pages, scraper.agency_name, scraper.ministry, item.url,
                              pdf_url=pdf_url, application_url=item.application_url or item.url, doc_title=doc_title)
     # Dates published in the official listing table (e.g. DST Start/End Date columns)
-    if item.closing_hint and not scheme.closing_date:
+    if item.closing_hint:
+        scheme.date_conflict = bool(scheme.closing_date and scheme.closing_date != item.closing_hint)
+        scheme.closes_at = getattr(item, "closes_at", None)
+        scheme.is_rolling = False
         scheme.closing_date = item.closing_hint
         if scheme.application_status == "verification_required":
             scheme.application_status = "active"
         scheme.source_references.append(SourceReference(url=item.listing_url, document_title=
                                                         f"{scraper.agency_name} – official call listing",
                                                         excerpt=item.date_text[:240]))
-    if item.opening_hint and not scheme.opening_date:
+    if item.opening_hint:
         scheme.opening_date = item.opening_hint
-    if getattr(scraper, "default_academic_only", False) and scheme.is_research_grant_academic_only is None:
-        scheme.is_research_grant_academic_only = True
+    if scheme.date_conflict:
+        scheme.is_rolling = False
+    if "fellowship" in item.title.lower() or "fellowship" in full[:120].lower():
+        # Stipends and contingency allowances cannot be summed into a startup cap.
+        scheme.minimum_funding_inr = scheme.maximum_funding_inr = None
+    scheme.application_status = dv.classify_status(scheme)
     return scheme, docs
 
 
@@ -149,6 +156,8 @@ def run_source(cfg: dict) -> dict:
     try:
         items = scraper.discover()[: get_settings().max_pdfs_per_source]
         stats["calls_found"] = len(items)
+        if not items and not scraper.errors:
+            scraper.errors.append("No calls extracted. Verify source availability and page layout.")
         schemes, amendments = [], []
         for it in items:
             try:

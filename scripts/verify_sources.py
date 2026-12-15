@@ -16,15 +16,15 @@ def main() -> None:
     cfg = json.loads(path.read_text())
     for src in cfg["sources"]:
         sc = build_scraper(src)
-        report = []
-        for url in [src["home_url"], *src.get("listing_urls", [])]:
-            ok_robots = sc.allowed(url)
-            r = sc.fetch(url) if ok_robots else None
-            n = len(sc.parse_listing(__import__("bs4").BeautifulSoup(r.text, "lxml"), url)) if r is not None else 0
-            report.append((url, ok_robots, r.status_code if r is not None else None, n))
-            print(f"{src['code']:<12} robots={'ok' if ok_robots else 'DISALLOWED':<10} "
-                  f"status={report[-1][2]}  call_links={n:<4} {url}")
-        good = any(x[2] == 200 and x[3] > 0 for x in report)
+        if not src.get("enabled"):
+            continue
+        try:
+            count = len(sc.discover())
+        except Exception as exc:
+            sc.errors.append(str(exc))
+            count = 0
+        print(src["code"], count, "entries")
+        good = count > 0 and not sc.errors
         src["verification_status"] = f"verified {date.today()}" if good else "check manually"
         if sc.errors:
             print("   errors:", *sc.errors[:3], sep="\n   ")
